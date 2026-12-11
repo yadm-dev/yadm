@@ -91,3 +91,29 @@ def test_perms_control(runner, yadm_cmd, paths, ds1, sshperms, gpgperms):
 
     # verify permissions aren't changed for the worktree
     assert oct(paths.work.stat().mode).endswith("0755")
+
+
+@pytest.mark.usefixtures("ds1_copy")
+def test_perms_paths_with_spaces(runner, yadm_cmd, paths):
+    """Test perms on encrypted files, archive, and ssh files with spaces"""
+    archive_with_space = paths.root.join("archive dir/my archive")
+    archive_with_space.write("archive", ensure=True)
+
+    ssh_space_file = paths.work.join(".ssh/my ssh key")
+    ssh_space_file.write("ssh key", ensure=True)
+
+    enc_space_file = paths.work.join("secret dir/my secret file")
+    enc_space_file.write("secret", ensure=True)
+    paths.encrypt.write("secret dir/my secret file\n")
+
+    privatepaths = [archive_with_space, ssh_space_file, enc_space_file]
+    for private in privatepaths:
+        assert not oct(private.stat().mode).endswith("00"), "Path started secured"
+
+    run = runner(yadm_cmd("--yadm-archive", str(archive_with_space), "perms"), env={"HOME": paths.work})
+    assert run.success
+    assert run.err == ""
+    assert run.out == ""
+
+    for private in privatepaths:
+        assert oct(private.stat().mode).endswith("00"), f"Path has not been secured: {private}"

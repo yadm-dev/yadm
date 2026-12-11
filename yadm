@@ -1335,32 +1335,38 @@ function perms() {
 
   cd_work "Perms" || return
 
-  GLOBS=()
+  local -a paths=()
 
   # include the archive created by "encrypt"
-  [ -f "$YADM_ARCHIVE" ] && GLOBS+=("$YADM_ARCHIVE")
+  [ -f "$YADM_ARCHIVE" ] && paths+=("$YADM_ARCHIVE")
 
   # only include private globs if using HOME as worktree
   if [ "$YADM_WORK" = "$HOME" ]; then
+    local nullglob_was_set=0
+    shopt -q nullglob && nullglob_was_set=1
+    shopt -s nullglob
+
     # include all .ssh files (unless disabled)
     if [[ $(config --bool yadm.ssh-perms) != "false" ]]; then
-      GLOBS+=(".ssh" ".ssh/*" ".ssh/.[!.]*")
+      paths+=(".ssh" .ssh/* .ssh/.[!.]*)
     fi
 
     # include all gpg files (unless disabled)
     gnupghome="$(private_dirs gnupg)"
     if [[ $(config --bool yadm.gpg-perms) != "false" ]]; then
-      GLOBS+=("${gnupghome}" "${gnupghome}/*" "${gnupghome}/.[!.]*")
+      paths+=("${gnupghome}" "${gnupghome}"/* "${gnupghome}"/.[!.]*)
     fi
+
+    ((nullglob_was_set)) || shopt -u nullglob
   fi
 
   # include any files we encrypt
-  GLOBS+=("${ENCRYPT_INCLUDE_FILES[@]}")
+  paths+=("${ENCRYPT_INCLUDE_FILES[@]}")
 
-  # remove group/other permissions from collected globs
-  #shellcheck disable=SC2068
-  #(SC2068 is disabled because in this case, we desire globbing)
-  chmod -f go-rwx ${GLOBS[@]} &>/dev/null
+  # remove group/other permissions from collected paths
+  if [ ${#paths[@]} -gt 0 ]; then
+    chmod -f -- go-rwx "${paths[@]}" &>/dev/null
+  fi
   # TODO: detect and report changing permissions in a portable way
 
 }
