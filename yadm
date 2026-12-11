@@ -568,10 +568,12 @@ function alt() {
 
   # determine all tracked files
   local tracked_files=()
-  local IFS=$'\n'
-  for tracked_file in $("$GIT_PROGRAM" ls-files -- '*##*'); do
-    tracked_files+=("$tracked_file")
-  done
+  local tracked_file
+  while IFS='' read -r tracked_file; do
+    if [ -n "$tracked_file" ]; then
+      tracked_files+=("$tracked_file")
+    fi
+  done <<<"$("$GIT_PROGRAM" ls-files -- '*##*')"
 
   local alt_targets=()
   local alt_sources=()
