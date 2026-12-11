@@ -1540,13 +1540,13 @@ function update_exclude() {
   for suffix in alt encrypt; do
     if [ -e "${exclude_path}.yadm-$suffix" ]; then
       local header="# yadm $suffix$newline"
-      exclude_str="$exclude_str$header$(<"$exclude_path".yadm-"$suffix")"
+      exclude_str="$exclude_str$header$(<"$exclude_path".yadm-"$suffix")$newline"
     fi
   done
 
-  if [ "${exclude_header}${exclude_str}${newline}" != "$managed" ]; then
+  if [ "${exclude_header}${exclude_str}" != "$managed" ]; then
     debug "Updating ${exclude_path}"
-    cat >"$exclude_path" <<<"${unmanaged}${exclude_header}${exclude_str}"
+    printf '%s' "${unmanaged}${exclude_header}${exclude_str}" >"$exclude_path"
   fi
 
   return 0
