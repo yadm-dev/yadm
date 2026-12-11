@@ -435,6 +435,29 @@ def test_ensure_alt_path(runner, paths, style):
     assert paths.work.join(filename).read().strip() == "test-data"
 
 
+@pytest.mark.usefixtures("ds1_repo_copy")
+def test_alt_glob_chars_in_filename(runner, yadm_cmd, paths):
+    """Tracked alt filenames with glob metacharacters are not expanded"""
+    tracked = paths.work.join("file[1]##default")
+    tracked.write("tracked")
+
+    run = runner(yadm_cmd("add", tracked))
+    assert run.success
+    assert run.err == ""
+
+    untracked = paths.work.join("file1##default")
+    untracked.write("untracked")
+
+    run = runner(yadm_cmd("alt"))
+    assert run.success
+    assert run.err == ""
+
+    link = paths.work.join("file[1]")
+    assert link.islink()
+    assert link.read() == "tracked"
+    assert not paths.work.join("file1").exists()
+
+
 def setup_standard_yadm_dir(paths):
     """Configure a yadm home within the work tree"""
     std_yadm_dir = paths.work.mkdir(".config").mkdir("yadm")
