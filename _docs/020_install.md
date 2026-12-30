@@ -15,9 +15,12 @@ brew install yadm
 
 ## RPM Based Installations
 
-For RPM based systems like Fedora, Red Hat, CentOS, etc, there are repositories hosted by openSUSE Build Service.
+The openSUSE Build Service repositories previously listed here for Fedora, Red
+Hat, CentOS, etc. are no longer available. Use the [Download](#download)
+instructions below instead.
 
-Follow this link for [repositories and installation instructions][OBS].
+If you added the old repository, remove its `.repo` file (on Fedora,
+`/etc/yum.repos.d/home:TheLocehiliosan:yadm.repo`) to stop `dnf` errors.
 
 ## openSUSE
 
@@ -149,6 +152,5 @@ situation.
 You can find more information about Git submodules by reading the
 [git-submodule][git-submodule] man page.
 
-[OBS]: https://software.opensuse.org//download.html?project=home%3ATheLocehiliosan%3Ayadm&package=yadm
 [git-submodule]: https://git-scm.com/docs/git-submodule
 [homebrew]: https://github.com/Homebrew/homebrew
